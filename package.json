@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-penpot",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "把 Penpot 接进 DSH：三种连接目标 + REST 读写通道（不用浏览器也能改设计稿）。",
   "type": "module",
   "main": "src/index.js",
@@ -10,7 +10,8 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22",
+    "dsh": ">=0.2.2-rc.1 <0.4.0-0"
   },
   "files": [
     "src",
@@ -41,7 +42,7 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "^4.0.1",
-    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.1 <0.2.2 || >=0.2.2-rc.1 <0.3.0-0"
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.1 <0.4.0-0"
   },
   "scripts": {
     "test": "node --test",
@@ -56,5 +57,8 @@
   "bugs": {
     "url": "https://github.com/sdf123098/dsh-plugin-penpot/issues"
   },
-  "author": "sdf123098"
+  "author": "sdf123098",
+  "devDependencies": {
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.1"
+  }
 }

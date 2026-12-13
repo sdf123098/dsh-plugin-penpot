@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.7.0 — 2026-12-13
+
+适配 dsh 0.3.x。这一版**没有功能改动**，只有清单层的一处修正加一套针对 0.3 的核验。
+
+### 一、为什么之前装不上（根因）
+
+dsh 在装载插件时会做版本门禁：`engines.dsh` 存在就只认它，否则逐个校验 `peerDependencies` 里所有
+`@deepseek-ai/dsh*` 的范围，匹配用 `semver.satisfies(version, range, { includePrerelease: true })`。
+0.6.0 只声明了 peer `@deepseek-ai/dsh-tools: ">=0.2.1-rc.1 <0.2.2 || >=0.2.2-rc.1 <0.3.0-0"`，
+上限卡在 `<0.3.0-0`，于是 dsh 0.3.0-rc.1 上直接报 `incompatible-version` 拒绝加载。
+
+### 二、改法
+
+- 新增 `engines.dsh: ">=0.2.2-rc.1 <0.4.0-0"`。有它之后 dsh 不再看 peer 范围，
+  一条声明同时覆盖 0.2.2 与 0.3.x，不用为每个小版本改一次。
+- peer `@deepseek-ai/dsh-tools` 放宽成 `>=0.2.1-rc.1 <0.4.0-0`，只为了让 `pnpm install` 的
+  peer 警告不再误导人。
+
+### 三、对 dsh 0.3.0-rc.1 的接口核验（逐项实查，不只是声明）
+
+| 用到的接口 | 0.3.0-rc.1 现状 |
+| --- | --- |
+| `defineTool`（`@deepseek-ai/dsh-tools`） | 仍在，`DefineToolOptions` 字段与本插件用法逐个对齐：`parameters`（隐式开放对象）、`output.schema` + `output.render`、`isConcurrencySafe`、`execute` |
+| `ctx.tools.register(definition)` | 仍在 |
+| `ctx.on('tools/pre-execute', …)` 审批闸门 | 事件仍在 |
+| `ctx.get('approval').effectivePolicy(session)` | 仍在 |
+| `webServer.register({ kind, path, handler })` | 仍在；0.3 的 `WebRoute` 是 `{ kind, path, handler, auth? }`，`auth` 为可选，本插件不传即沿用默认准入 |
+| 客户端 `slots.inject('plugins.bundle.config', …)` | slot id 仍在 |
+
+结论：宿主半侧不需要改代码。
+
+### 四、依赖环境说明
+
+侧栏页（`betterSidebar.registerTab`）依赖 `dsh-better-sidebar`，而 0.33.0 在 dsh 0.3 上会因
+`@deepseek-ai/dsh-session/surface` 子路径未导出而加载失败。`dsh-better-sidebar` 0.34.0 已修，
+升到 0.34.0 及以上侧栏页即可正常挂载；不装它时插件页卡片照常工作。
+
 ## 0.6.0 — 2026-11-09
 
 发布前的收尾。这一轮是「找问题并修」，不是加功能。
